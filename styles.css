@@ -388,3 +388,9 @@ nav.tabs button[aria-current="page"]{color:var(--blue)}
 .fnav .btn.grow{flex:1;min-width:0}
 .focus .lt{padding-top:24px}
 .btn .ic{width:18px;height:18px;margin-right:6px}
+/* superset */
+.supex{display:flex;flex-direction:column;gap:10px;padding-bottom:14px;border-bottom:.5px solid var(--sep)}
+.supex .fhead{display:grid;grid-template-columns:30px 1fr;column-gap:10px;align-items:center}
+.supex .fhead>:not(.supn){grid-column:2}
+.supn{width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center;grid-row:1}
+.supex .fhead h2{font-size:21px}

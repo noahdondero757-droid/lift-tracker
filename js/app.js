@@ -352,6 +352,8 @@ function vSettings() {
 function focusSteps(d) {
   const steps = [];
   d.blocks.forEach((b, bi) => {
+    // A superset block is one step: every round goes through all its exercises.
+    if (b.superset) { steps.push({ kind: "superset", bi, items: b.items }); return; }
     let run = null;
     for (const it of b.items) {
       if (it.t === "check") { if (!run) steps.push(run = { kind: "checks", bi, items: [] }); run.items.push(it); }
@@ -364,12 +366,29 @@ function focusSteps(d) {
 const isDoneSet = s => s && s.r !== "" && s.r != null;
 function stepDone(st) {
   if (st.kind === "checks") return st.items.every(it => (draft.ex[it.id] || {}).done);
+  if (st.kind === "superset") return st.items.every(it => { const r = (draft.ex[it.id] || {}).rounds || []; return r.length > 0 && r.every(Boolean); });
   if (st.kind !== "item") return false;
   const e = draft.ex[st.it.id] || {};
   if (st.it.t === "sets") return (e.sets || []).length > 0 && e.sets.every(isDoneSet);
   return (e.rounds || []).length > 0 && e.rounds.every(Boolean);
 }
-const stepLabel = (st, d) => st.kind === "finish" ? "Finish" : st.kind === "checks" ? d.blocks[st.bi].label.split(" · ")[0] : st.it.n;
+const stepLabel = (st, d) => st.kind === "finish" ? "Finish" : st.kind === "checks" ? d.blocks[st.bi].label.split(" · ")[0]
+  : st.kind === "superset" ? st.items.map(it => it.n).join(" + ") : st.it.n;
+
+// Superset: each exercise with its round buttons, and one Round Done that ticks the round on all of
+// them and starts the block's rest.
+function supRound(st) { return Math.min(...st.items.map(it => { const k = draft.ex[it.id].rounds.findIndex(x => !x); return k < 0 ? Infinity : k; })); }
+function focusSuperset(st, b) {
+  const k = supRound(st), total = Math.max(...st.items.map(it => draft.ex[it.id].rounds.length));
+  const ex = st.items.map((it, n) => {
+    const r = draft.ex[it.id].rounds;
+    return `<div class="supex"><div class="fhead"><span class="supn">${String.fromCharCode(65 + n)}</span><h2>${esc(it.n)}</h2>${it.note ? `<p class="muted">${esc(it.note)}</p>` : ""}${howHTML(it)}</div>
+      <div class="pips">${r.map((on, j) => `<button type="button" class="pip ${on ? "on" : ""}" data-act="pip" data-scope="draft" data-id="${esc(it.id)}" data-i="${j}" aria-pressed="${on}" aria-label="${esc(it.n)} round ${j + 1}">${j + 1}</button>`).join("")}</div></div>`;
+  }).join("");
+  return `${ex}
+    ${k !== Infinity ? `<button type="button" class="btn filled large" data-act="fsup">${IC.check} Round ${k + 1} of ${total} Done</button>` : `<div class="fdone"><div class="muted">All ${total} rounds done.</div></div>`}
+    ${b.rest ? `<div class="muted small">${fmtClock(b.rest * 1000)} rest starts after each round</div>` : ""}`;
+}
 
 // What to pre-fill and what to say: the progression target if there is one, else last time.
 function planFor(it) {
@@ -478,6 +497,7 @@ function focusFinish(d, steps) {
     let det = "";
     if (st.kind === "item" && st.it.t === "sets") { const s = draft.ex[st.it.id].sets; det = `${s.filter(isDoneSet).length}/${s.length} sets`; }
     else if (st.kind === "item") { const r = draft.ex[st.it.id].rounds; det = `${r.filter(Boolean).length}/${r.length} rounds`; }
+    else if (st.kind === "superset") { const n = Math.min(...st.items.map(it => draft.ex[it.id].rounds.filter(Boolean).length)); det = `${n}/${Math.max(...st.items.map(it => draft.ex[it.id].rounds.length))} rounds`; }
     else det = `${st.items.filter(it => (draft.ex[it.id] || {}).done).length}/${st.items.length}`;
     return `<button type="button" class="cell" data-act="fgoto" data-i="${k}"><span class="${done ? "fcheck" : "fdot"}" aria-hidden="true"></span><span class="cell-body"><span class="cell-title">${lbl}</span></span><span class="cell-detail tnum">${det}</span>${IC.chev}</button>`;
   }).join("");
@@ -499,7 +519,7 @@ function vFocus() {
   if (st.kind === "finish") body = focusFinish(d, steps);
   else {
     const head = st.kind === "item" ? `<div class="fhead"><h2>${esc(st.it.n)}</h2>${st.it.note ? `<p class="muted">${esc(st.it.note)}</p>` : ""}${howHTML(st.it)}</div>` : "";
-    const inner = st.kind === "checks" ? focusChecks(st) : st.it.t === "sets" ? focusSets(st.it, b) : focusRounds(st.it);
+    const inner = st.kind === "checks" ? focusChecks(st) : st.kind === "superset" ? focusSuperset(st, b) : st.it.t === "sets" ? focusSets(st.it, b) : focusRounds(st.it);
     const timer = b.timer ? `<button class="link" type="button" data-act="btimer" data-b="${st.bi}">${IC.play}${esc(b.timer.label)}</button>` : "";
     body = `<section class="group"><div class="gh"><span>${esc(b.label)}</span>${timer}</div>
       <div class="fcard" id="fcard">${head}${inner}</div>${b.about ? `<p class="gf">${esc(b.about)}</p>` : ""}</section>`;
@@ -757,6 +777,14 @@ async function act(a, el) {
       if (it.wt && (e.w === "" || e.w == null)) { const wt = wTarget(workouts, it), v = wt ? wt.w : num(lastWeight(workouts, it.id)); if (v != null) e.w = String(v); }
       persistDraft(); render(); break;
     }
+    case "fsup": {
+      const d0 = dayOf(program, draft.day), st = focusSteps(d0)[draft.step || 0], b = d0.blocks[st.bi], k = supRound(st);
+      if (k === Infinity) break;
+      st.items.forEach(it => { const r = draft.ex[it.id].rounds; if (k < r.length) r[k] = true; });
+      persistDraft();
+      if (b.rest && supRound(st) !== Infinity) startTimer(`Rest · ${b.label.split(" · ").pop()}`, [["Rest", b.rest]]);
+      render(); break;
+    }
     case "fchecks": {
       const st = focusSteps(dayOf(program, draft.day))[draft.step || 0];
       if (st && st.items) st.items.forEach(it => { draft.ex[it.id].done = true; });
@@ -952,6 +980,23 @@ setInterval(() => { const el = $("#elapsed"); if (el && draft) el.textContent = 
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && draft) persistDraft(); });
 
 /* ---------- boot ---------- */
+// One-time: Lower Power's "4 through" circuit became a Bulgarian split squat block plus a jump rope +
+// leg raise superset. Block changes don't merge field by field, so swap the block in edited programs,
+// keeping Noah's own versions of the three exercises.
+function supersetFix(prog, def) {
+  const day = prog.days.find(x => x.n === 1), dday = def.days.find(x => x.n === 1);
+  if (!day || !dday || day.blocks.some(b => b.superset)) return false;
+  const i = day.blocks.findIndex(b => b.items.some(x => x.id === "jumprope") && b.items.some(x => x.id === "hlr"));
+  const news = dday.blocks.filter(b => b.items.some(x => ["bss", "jumprope", "hlr"].includes(x.id)));
+  if (i < 0 || !news.some(b => b.superset)) return false;
+  const mine = Object.fromEntries(day.blocks[i].items.map(x => [x.id, x]));
+  const rebuilt = news.map(b => ({ ...clone(b), items: b.items.map(x => mine[x.id] || clone(x)) }));
+  const extra = day.blocks[i].items.filter(x => !rebuilt.some(b => b.items.some(y => y.id === x.id)));
+  if (extra.length) rebuilt[0].items.push(...extra);   // anything Noah added to that block stays on Day 1
+  day.blocks.splice(i, 1, ...rebuilt);
+  return true;
+}
+
 // Apply changes made to data/program.json since `base` to an in-app edited program, field by field,
 // leaving alone anything Noah changed himself. Returns true if anything changed.
 function mergeDefaults(prog, base, next) {
@@ -1019,6 +1064,7 @@ async function fetchJSON(url) { const r = await fetch(url, { cache: "no-cache" }
       // One-time fix: programs edited before update tracking existed missed the Pallof press note change.
       const newPallof = itemsOf(defaultProgram.days.find(x => x.n === 2) || { blocks: [] }).find(i => i.id === "pallof");
       for (const d of program.days) for (const it of itemsOf(d)) if (it.id === "pallof" && it.note === "3×10 each side" && newPallof && newPallof.note !== it.note) { it.note = newPallof.note; fixed = true; }
+      if (supersetFix(program, defaultProgram)) fixed = true;
       if (fixed) db.kvSet("program", clone(program));
     }
     // Remember which default the phone last saw, so later changes to program.json can be merged in.

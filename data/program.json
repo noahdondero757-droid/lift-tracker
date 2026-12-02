@@ -121,7 +121,7 @@
           ]
         },
         {
-          "label": "Rounds · 4 through, 60 sec rest",
+          "label": "Single leg",
           "timer": {
             "label": "60 sec rest",
             "ph": [
@@ -139,7 +139,24 @@
               "sets": 4,
               "reps": 8,
               "note": "4×8 each leg"
-            },
+            }
+          ]
+        },
+        {
+          "label": "Superset · jump rope + leg raises",
+          "superset": true,
+          "rest": 60,
+          "about": "One round = 30 sec of jump rope, then straight into 10 hanging leg raises, then 60 sec rest. 4 rounds. Tap Round Done after the leg raises and the rest timer starts on its own.",
+          "timer": {
+            "label": "30 sec jump rope",
+            "ph": [
+              [
+                "Jump rope",
+                30
+              ]
+            ]
+          },
+          "items": [
             {
               "id": "jumprope",
               "n": "Jump rope",

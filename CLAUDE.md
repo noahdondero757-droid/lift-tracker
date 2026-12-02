@@ -28,7 +28,8 @@ them, and check work against each spec's Definition of done.
 
 ```
 program.days[] = { n, name, blocks[] }
-block = { label, about?, timer?: { label, ph: [[phaseLabel, seconds], ...], rep? }, items[] }  // about: why the block/timer, shown under it
+block = { label, about?, timer?: { label, ph: [[phaseLabel, seconds], ...], rep? }, superset?, rest?, items[] }  // about: why the block/timer, shown under it
+// superset: true → focus mode shows the block's rounds items on one screen with one "Round Done"; rest: seconds after each round
 item  = { id, n (name), t: "sets"|"rounds"|"check", sets?, reps?, rounds?, note?, rest?, wt?, how? }  // how: "How to" text
 // rest: seconds, auto-starts after each logged set. wt: rounds/check item also logs a weight (carries, rehab)
 program.progression = { squat: 10, trapbar: 10, bench: 5, ... }   // lb added when all sets×reps hit
