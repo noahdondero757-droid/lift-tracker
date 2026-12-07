@@ -185,8 +185,14 @@ function exHTML(it, form, scope, ref) {
   const wt_ = scope === "draft" ? wTarget(workouts, it, ref) : null;
   const wtTxt = wt_ && wt_.up ? `<div class="target ${wt_.up ? "up" : ""}">${wt_.up ? IC.arrowUp : ""}<span>${wt_.up ? `Go up: ${lb(wt_.w)} lb (+${it.wprog.inc})` : ""}</span></div>` : "";
   const wbox = cls => `<label class="rw ${cls}"><span>Weight</span><input inputmode="decimal" autocomplete="off" data-f="rw" ${sc} value="${esc(e.w || "")}" placeholder="${esc(wt_ ? wt_.w : lastWeight(workouts, it.id, ref))}" aria-label="${esc(it.n)} weight in pounds"><span class="rw-u">lb</span></label>`;
+  // Checkboxes with "How to" text get a small ⓘ that opens it underneath.
+  const chkHow = it.how ? `<button type="button" class="infobtn" data-act="how" data-id="${esc(it.id)}" aria-expanded="${howOpen.has(it.id)}" aria-label="How to do ${esc(it.n)}">${IC.info}</button>` : "";
+  const chkHowText = it.how && howOpen.has(it.id) ? `<p class="how chkhow">${esc(it.how)}</p>` : "";
+  const chkBtn = `<button type="button" class="checkbtn" data-act="check" ${sc} aria-pressed="${!!e.done}"><span class="circle" aria-hidden="true"></span><span class="cell-body"><span class="cell-title">${esc(it.n)}</span>${it.note ? `<span class="cell-sub">${esc(it.note)}</span>` : ""}</span></button>`;
   if (it.t === "check" && it.wt)
-    return `<div class="cell checkcell wtcheck ${e.done ? "on" : ""}"><button type="button" class="checkbtn" data-act="check" ${sc} aria-pressed="${!!e.done}"><span class="circle" aria-hidden="true"></span><span class="cell-body"><span class="cell-title">${esc(it.n)}</span>${it.note ? `<span class="cell-sub">${esc(it.note)}</span>` : ""}</span></button>${wbox("compact")}${wtTxt}</div>`;
+    return `<div class="cell checkcell wtcheck ${e.done ? "on" : ""}">${chkBtn}${wbox("compact")}${chkHow}${wtTxt}</div>${chkHowText}`;
+  if (it.t === "check" && it.how)
+    return `<div class="cell checkcell wtcheck ${e.done ? "on" : ""}">${chkBtn}${chkHow}</div>${chkHowText}`;
   if (it.t === "check")
     return `<button type="button" class="cell checkcell ${e.done ? "on" : ""}" data-act="check" ${sc} aria-pressed="${!!e.done}"><span class="circle" aria-hidden="true"></span><span class="cell-body"><span class="cell-title">${esc(it.n)}</span></span>${note}</button>`;
   const open = howOpen.has(it.id);
@@ -337,7 +343,7 @@ function vSettings() {
           ${it.t !== "sets" ? `<label class="mini sw"><span>Weight</span><input type="checkbox" role="switch" data-f="prog" data-b="${bi}" data-i="${ii}" data-k="wt" ${it.wt ? "checked" : ""} aria-label="Log a weight for this exercise"></label>` : ""}
           ${it.t !== "sets" ? num1(bi, ii, "winc", "+lb", it.wprog && it.wprog.inc, "decimal") : ""}</div>
         <input class="ei-note" data-f="prog" data-b="${bi}" data-i="${ii}" data-k="note" value="${esc(it.note || "")}" placeholder="Note, e.g. 4×5 · 2 min rest" aria-label="Note">
-        ${it.t === "check" ? "" : `<textarea class="ei-how" rows="2" data-f="prog" data-b="${bi}" data-i="${ii}" data-k="how" placeholder="How to do it (optional)" aria-label="How to do it">${esc(it.how || "")}</textarea>`}
+        ${`<textarea class="ei-how" rows="2" data-f="prog" data-b="${bi}" data-i="${ii}" data-k="how" placeholder="How to do it (optional)" aria-label="How to do it">${esc(it.how || "")}</textarea>`}
       </div>`).join("")}
       <div class="eadd">${["sets", "rounds", "check"].map(t => `<button type="button" class="link" data-act="padd" data-b="${bi}" data-t="${t}">${IC.plus}${TYPE[t]}</button>`).join("")}</div>`)).join("")}
 
@@ -980,6 +986,24 @@ setInterval(() => { const el = $("#elapsed"); if (el && draft) el.textContent = 
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && draft) persistDraft(); });
 
 /* ---------- boot ---------- */
+// Blocks added to data/program.json since `base` (e.g. the Mobility blocks) go into an edited program
+// too, right after the block they follow. A block Noah deleted on the phone was in `base`, so it
+// isn't added back.
+function addNewBlocks(prog, base, next) {
+  let changed = false;
+  for (const nd of next.days) {
+    const day = prog.days.find(x => x.n === nd.n), bd = base.days.find(x => x.n === nd.n);
+    if (!day || !bd) continue;
+    nd.blocks.forEach((b, i) => {
+      if (bd.blocks.some(x => x.label === b.label) || day.blocks.some(x => x.label === b.label)) return;
+      const prev = i > 0 ? day.blocks.findIndex(x => x.label === nd.blocks[i - 1].label) : -1;
+      day.blocks.splice(prev >= 0 ? prev + 1 : day.blocks.length, 0, clone(b));
+      changed = true;
+    });
+  }
+  return changed;
+}
+
 // One-time: Lower Power's "4 through" circuit became a Bulgarian split squat block plus a jump rope +
 // leg raise superset. Block changes don't merge field by field, so swap the block in edited programs,
 // keeping Noah's own versions of the three exercises.
@@ -1065,6 +1089,7 @@ async function fetchJSON(url) { const r = await fetch(url, { cache: "no-cache" }
       const newPallof = itemsOf(defaultProgram.days.find(x => x.n === 2) || { blocks: [] }).find(i => i.id === "pallof");
       for (const d of program.days) for (const it of itemsOf(d)) if (it.id === "pallof" && it.note === "3×10 each side" && newPallof && newPallof.note !== it.note) { it.note = newPallof.note; fixed = true; }
       if (supersetFix(program, defaultProgram)) fixed = true;
+      if (base && fetched && addNewBlocks(program, base, defaultProgram)) fixed = true;
       if (fixed) db.kvSet("program", clone(program));
     }
     // Remember which default the phone last saw, so later changes to program.json can be merged in.

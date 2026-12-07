@@ -414,6 +414,49 @@
               "wt": true
             }
           ]
+        },
+        {
+          "label": "Mobility · hips + upper back",
+          "timer": {
+            "label": "45 sec hold",
+            "ph": [
+              [
+                "Hold",
+                45
+              ]
+            ]
+          },
+          "about": "Hips every session, plus what today's lifting tightens. About 8 minutes, after lifting while you're warm. Aim for a strong stretch, never pain: breathe out slowly and sink a little deeper each breath.",
+          "items": [
+            {
+              "id": "mob_hipflexor",
+              "n": "Half-kneeling hip flexor stretch",
+              "t": "check",
+              "note": "45 sec each side",
+              "how": "Kneel on one knee with the other foot flat in front. Tuck your tailbone under and squeeze the glute of the kneeling leg, then shift forward a few inches. Reach the same-side arm overhead to feel it more. You should feel it in the front of the hip, not the low back."
+            },
+            {
+              "id": "mob_squathold",
+              "n": "Deep squat hold",
+              "t": "check",
+              "note": "2 × 45 sec",
+              "how": "Squat as low as you can with heels down, holding a rack or a light plate in front for balance. Push your knees out with your elbows and keep your chest up. Shift side to side slowly to open each hip."
+            },
+            {
+              "id": "mob_openbook",
+              "n": "Open books",
+              "t": "check",
+              "note": "8 each side",
+              "how": "Lie on your side with knees bent to 90° and stacked, arms straight out in front. Keep your knees together and down as you open the top arm across to the other side, following it with your eyes. Pause and breathe out, then return."
+            },
+            {
+              "id": "mob_pec",
+              "n": "Doorway chest stretch",
+              "t": "check",
+              "note": "30 sec each side",
+              "how": "Put your forearm on a door frame or rack with the elbow at shoulder height. Step through and turn your chest away until you feel it across the front of the shoulder and chest. Keep the shoulder down, away from your ear."
+            }
+          ]
         }
       ]
     },
@@ -558,6 +601,49 @@
             }
           ],
           "about": "Why the clock: 30 sec hard, 30 sec easy, 8 times (8 minutes). Start it and it beeps at every switch, so you never have to watch the time."
+        },
+        {
+          "label": "Mobility · hips + hamstrings",
+          "timer": {
+            "label": "45 sec hold",
+            "ph": [
+              [
+                "Hold",
+                45
+              ]
+            ]
+          },
+          "about": "Hips every session, plus what today's lifting tightens. About 8 minutes, after lifting while you're warm. Aim for a strong stretch, never pain: breathe out slowly and sink a little deeper each breath.",
+          "items": [
+            {
+              "id": "mob_pigeon",
+              "n": "Pigeon stretch",
+              "t": "check",
+              "note": "45 sec each side",
+              "how": "From a push-up position, bring one knee forward behind your hand and lay that shin across in front of you. Slide the back leg straight behind you and keep your hips square. Walk your hands forward and lower your chest. Too much on the knee: lie on your back and cross that ankle over the other knee instead (figure-4)."
+            },
+            {
+              "id": "mob_frog",
+              "n": "Frog stretch",
+              "t": "check",
+              "note": "2 × 45 sec",
+              "how": "On hands and knees, slide your knees wide apart with your shins parallel and ankles in line with your knees. Drop onto your forearms and gently rock your hips back toward your heels. You'll feel it in the inner thighs."
+            },
+            {
+              "id": "mob_ham",
+              "n": "Lying hamstring stretch",
+              "t": "check",
+              "note": "45 sec each side",
+              "how": "Lie on your back with a band or towel around one foot. Keep that knee straight and pull the leg up until you feel the back of the thigh. The other leg stays flat on the floor. Point the toes back toward you."
+            },
+            {
+              "id": "mob_wgs",
+              "n": "World's greatest stretch",
+              "t": "check",
+              "note": "5 each side",
+              "how": "Step into a long lunge and put both hands down inside the front foot. Drop the elbow toward the instep, then rotate that arm up to the ceiling and follow it with your eyes. Then straighten the front leg to stretch the hamstring. That's one rep."
+            }
+          ]
         }
       ]
     },
@@ -694,6 +780,49 @@
               "t": "check",
               "note": "2×12 each arm",
               "wt": true
+            }
+          ]
+        },
+        {
+          "label": "Mobility · hips + lats",
+          "timer": {
+            "label": "45 sec hold",
+            "ph": [
+              [
+                "Hold",
+                45
+              ]
+            ]
+          },
+          "about": "Hips every session, plus what today's lifting tightens. About 8 minutes, after lifting while you're warm. Aim for a strong stretch, never pain: breathe out slowly and sink a little deeper each breath.",
+          "items": [
+            {
+              "id": "mob_hipcars",
+              "n": "Hip circles",
+              "t": "check",
+              "note": "5 each way, each side",
+              "how": "Stand tall holding a rack. Lift one knee up, open it out to the side, rotate it back behind you, then bring it back down, making the biggest slow circle you can without your torso moving. Then reverse."
+            },
+            {
+              "id": "ninety90",
+              "n": "90/90 switches",
+              "t": "check",
+              "note": "1 × 8",
+              "how": "Sit with both knees bent at 90°, one leg in front and one to the side. Keep your feet planted, rotate both knees to the other side, and sit tall. Use your hands behind you if needed."
+            },
+            {
+              "id": "mob_lat",
+              "n": "Lat stretch",
+              "t": "check",
+              "note": "30 sec each side",
+              "how": "Hold a rack upright at about hip height with one hand. Sit your hips back and away while letting that arm stay long, and turn your chest slightly toward the floor. You'll feel it along the side of your back and under the arm."
+            },
+            {
+              "id": "mob_thread",
+              "n": "Thread the needle",
+              "t": "check",
+              "note": "8 each side",
+              "how": "On hands and knees, slide one arm under your body along the floor, letting your shoulder and head come down. Pause, then reverse and reach that arm up to the ceiling. Keep your hips over your knees."
             }
           ]
         }

@@ -394,3 +394,8 @@ nav.tabs button[aria-current="page"]{color:var(--blue)}
 .supex .fhead>:not(.supn){grid-column:2}
 .supn{width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center;grid-row:1}
 .supex .fhead h2{font-size:21px}
+/* How to on checkbox exercises */
+.infobtn{width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--blue);margin-right:-10px}
+.infobtn .ic{width:20px;height:20px}
+.list>.chkhow{margin:0 16px 12px 54px}
+.list>.chkhow::before{display:none}
