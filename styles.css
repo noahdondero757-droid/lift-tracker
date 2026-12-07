@@ -267,7 +267,7 @@ nav.tabs button[aria-current="page"]{color:var(--blue)}
 /* "How to" explanations */
 .howbtn{align-self:flex-start;font-size:15px;min-height:32px;margin-top:-6px}
 .howbtn .ic{width:17px;height:17px}
-.how{font-size:15px;line-height:1.4;color:var(--label);background:var(--fill);border-radius:10px;padding:10px 12px;letter-spacing:-.24px}
+.how{font-size:15px;line-height:1.4;color:var(--label);background:var(--fill);border-radius:10px;padding:10px 12px;letter-spacing:-.24px;white-space:pre-line}
 .ei-how{font-size:15px;color:var(--label2);background:var(--fill);border-radius:8px;padding:8px 10px;min-height:0;line-height:1.35}
 /* checkbox exercise with a weight box (rehab raises) */
 .wtcheck{cursor:default;gap:10px;padding-block:6px}
